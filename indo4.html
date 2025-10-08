@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <title>Susun Kalimat</title>
+  <style>
+    body {
+      background-color: #004d00; /* Hijau tua */
+      font-family: Arial, sans-serif;
+      color: #000;
+      padding: 20px;
+      margin: 0;
+    }
+
+    .container {
+      background-color: #ccffcc; /* Hijau muda */
+      padding: 20px;
+      border-radius: 10px;
+      max-width: 800px;
+      margin: auto;
+    }
+
+    h2 {
+      text-align: center;
+    }
+
+    .words {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 10px;
+      margin-bottom: 20px;
+    }
+
+    .word {
+      background-color: white;
+      padding: 10px 20px;
+      border-radius: 5px;
+      font-size: 18px;
+      cursor: move;
+      border: 1px solid #666;
+      user-select: none;
+    }
+
+    textarea {
+      width: 100%;
+      height: 80px;
+      font-size: 20px;
+      background-color: white;
+      border: 1px solid #999;
+      border-radius: 5px;
+      padding: 10px;
+      resize: none;
+      margin-bottom: 20px;
+    }
+
+    button {
+      padding: 10px 20px;
+      font-size: 16px;
+      margin-right: 10px;
+      border: none;
+      border-radius: 5px;
+      cursor: pointer;
+    }
+
+    #checkBtn {
+      background-color: #4CAF50;
+      color: white;
+    }
+
+    #resetBtn {
+      background-color: #f44336;
+      color: white;
+    }
+
+    #feedback {
+      font-size: 18px;
+      font-weight: bold;
+      margin-top: 15px;
+      text-align: center;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h2>Susun Kalimat Bahasa Indonesia</h2>
+    <p>Silakan susun kata berikut ini menjadi kalimat yang benar dengan cara drag & drop ke kotak:</p>
+
+    <div class="words" id="wordBank"></div>
+
+    <textarea id="dropArea" 
+              ondragover="allowDrop(event)" 
+              ondrop="drop(event)" 
+              placeholder="Tarik kata ke sini..." 
+              readonly></textarea>
+
+    <div style="text-align: center;">
+      <button id="checkBtn" onclick="checkAnswer()">Hasil</button>
+      <button id="resetBtn" onclick="resetGame()">Reset</button>
+    </div>
+
+    <div id="feedback"></div>
+  </div>
+
+  <script>
+    const correctSentence = "saya-pergi-ke-pasar";
+    const words = ["saya", "pergi", "ke", "pasar"];
+    let usedWords = [];
+
+    // Acak array kata
+    function shuffle(array) {
+      let currentIndex = array.length, randomIndex;
+      while (currentIndex !== 0) {
+        randomIndex = Math.floor(Math.random() * currentIndex);
+        currentIndex--;
+        [array[currentIndex], array[randomIndex]] = [array[randomIndex], array[currentIndex]];
+      }
+      return array;
+    }
+
+    // Tampilkan kata yang diacak
+    function createWords() {
+      const wordBank = document.getElementById("wordBank");
+      wordBank.innerHTML = "";
+      usedWords = [];
+
+      const shuffled = shuffle([...words]);
+      shuffled.forEach((word, index) => {
+        const span = document.createElement("span");
+        span.className = "word";
+        span.textContent = word;
+        span.id = "word-" + index;
+        span.draggable = true;
+        span.ondragstart = drag;
+        wordBank.appendChild(span);
+      });
+    }
+
+    function allowDrop(event) {
+      event.preventDefault();
+    }
+
+    function drag(event) {
+      event.dataTransfer.setData("text", event.target.id);
+    }
+
+    function drop(event) {
+      event.preventDefault();
+      const wordId = event.dataTransfer.getData("text");
+      const wordElement = document.getElementById(wordId);
+
+      if (!usedWords.includes(wordId)) {
+        const word = wordElement.textContent;
+        const textarea = document.getElementById("dropArea");
+        textarea.value += textarea.value ? "-" + word : word;
+        wordElement.style.visibility
